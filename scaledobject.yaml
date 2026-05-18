@@ -1,0 +1,25 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker-scaler
+spec:
+  scaleTargetRef:
+    name: myapp-worker
+  minReplicaCount: 0
+  maxReplicaCount: 1
+  cooldownPeriod: 60
+  triggers:
+  - type: redis
+    metadata:
+      address: redis-master.default.svc.cluster.local:6379
+      listName: jobs
+      listLength: "1"
+
+# ScaledObject is a custom resource definition (CRD) 
+# that KEDA installs into your Kubernetes cluster. 
+# It's how you tell KEDA what to scale and why.
+
+
+# "Watch the jobs Redis list. If it has items,
+#  wake up myapp-worker. If it's empty for 60 seconds, 
+# shut it back down to zero."

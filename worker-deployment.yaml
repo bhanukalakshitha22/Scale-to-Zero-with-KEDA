@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-worker
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: myapp-worker
+  template:
+    metadata:
+      labels:
+        app: myapp-worker
+    spec:
+      containers:
+      - name: worker
+        image: myapp:v1
+        imagePullPolicy: Never
+        command: ["python", "worker.py"]
+        env:
+        - name: REDIS_HOST
+          value: "redis-master"
+        - name: DB_NAME
+          value: "postgres"
+        - name: DB_USER
+          value: "postgres"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: gcp-db-credentials
+              key: host
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: gcp-db-credentials
+              key: password
